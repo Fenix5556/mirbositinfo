@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Мирбасит — IT Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:   #080c08;
+    --surface: #111a11;
+    --card:    #152015;
+    --border:  #1e3a1e;
+    --green:   #00ff6a;
+    --green2:  #00cc55;
+    --green3:  #00ff6a33;
+    --muted:   #4a7a4a;
+    --text:    #c8e6c8;
+    --dim:     #6b9e6b;
+    --white:   #f0fff0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS BG ── */
+  #bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px clamp(16px, 5vw, 48px);
+    background: rgba(8,12,8,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--green);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 12px var(--green3);
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    gap: clamp(12px, 3vw, 32px);
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 1.5vw, 13px);
+    color: var(--dim);
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--green); }
+
+  /* ── LAYOUT ── */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 5vw, 48px);
+  }
+
+  /* ── HERO ── */
+  header {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 100px clamp(16px, 5vw, 48px) 80px;
+    z-index: 1;
+  }
+
+  .logo {
+    width: clamp(72px, 14vw, 100px);
+    height: clamp(72px, 14vw, 100px);
+    border: 2px solid var(--green);
+    border-radius: clamp(14px, 3vw, 20px);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(32px, 7vw, 48px);
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: clamp(20px, 4vw, 36px);
+    animation: pulse-logo 3s ease-in-out infinite;
+    position: relative; overflow: hidden;
+  }
+  .logo::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(0,255,106,0.08) 100%);
+  }
+
+  @keyframes pulse-logo {
+    0%,100% { box-shadow: 0 0 20px var(--green3), 0 0 40px var(--green3); }
+    50%      { box-shadow: 0 0 40px rgba(0,255,106,0.5), 0 0 80px rgba(0,255,106,0.3); }
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--green);
+    letter-spacing: clamp(2px, 1vw, 4px);
+    text-transform: uppercase;
+    margin-bottom: clamp(10px, 2vw, 16px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.2s forwards;
+  }
+
+  h1 {
+    font-size: clamp(36px, 10vw, 80px);
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    letter-spacing: clamp(-1px, -0.2vw, -2px);
+    margin-bottom: clamp(10px, 2vw, 16px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.4s forwards;
+    word-break: keep-all;
+  }
+  h1 span { color: var(--green); }
+
+  .hero-age {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(11px, 2.5vw, 14px);
+    color: var(--dim);
+    margin-bottom: clamp(16px, 3vw, 28px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.6s forwards;
+    line-height: 1.8;
+  }
+
+  .hero-desc {
+    font-size: clamp(14px, 2.5vw, 17px);
+    color: var(--text);
+    max-width: min(500px, 90vw);
+    line-height: 1.7;
+    margin-bottom: clamp(28px, 5vw, 48px);
+    opacity: 0;
+    animation: fadeup 0.8s 0.8s forwards;
+  }
+
+  .badges {
+    display: flex;
+    gap: clamp(8px, 2vw, 12px);
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeup 0.8s 1s forwards;
+  }
+  .badge {
+    padding: clamp(6px, 1.5vw, 8px) clamp(12px, 3vw, 20px);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--green);
+    background: var(--card);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: clamp(20px, 4vh, 36px);
+    left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeup 0.8s 1.4s forwards;
+  }
+  .scroll-hint span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+  .scroll-arrow {
+    width: 1px; height: clamp(24px, 4vh, 40px);
+    background: linear-gradient(to bottom, var(--green), transparent);
+    animation: arrow-bounce 2s ease-in-out infinite;
+  }
+  @keyframes arrow-bounce {
+    0%,100% { opacity: 0.3; transform: scaleY(1); }
+    50%      { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes fadeup {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: clamp(48px, 8vw, 80px) 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.5vw, 11px);
+    color: var(--green);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 5vw, 42px);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -1px;
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  /* ── ABOUT GRID ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: clamp(12px, 3vw, 24px);
+  }
+
+  .about-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: clamp(12px, 2vw, 16px);
+    padding: clamp(18px, 3vw, 28px);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .about-card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 20px var(--green3);
+  }
+  .about-card .icon { font-size: clamp(22px, 4vw, 28px); margin-bottom: 12px; }
+  .about-card h3 {
+    font-size: clamp(10px, 1.8vw, 13px);
+    font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .about-card p {
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 600; color: var(--white);
+  }
+  .about-card p.green { color: var(--green); }
+
+  /* ── SKILLS ── */
+  .skill-item { margin-bottom: clamp(24px, 4vw, 36px); }
+  .skill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .skill-left { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .skill-name {
+    font-size: clamp(14px, 2.5vw, 17px);
+    font-weight: 600; color: var(--white);
+    white-space: nowrap;
+  }
+  .skill-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 1.8vw, 12px);
+    color: var(--dim);
+  }
+  .skill-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 700; color: var(--green);
+    flex-shrink: 0;
+  }
+  .bar-track {
+    height: 6px; background: var(--surface);
+    border-radius: 100px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--green2), var(--green));
+    width: 0;
+    transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 10px rgba(0,255,106,0.4);
+  }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: clamp(20px, 4vw, 32px); }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: clamp(5px, 1vw, 7px); top: 6px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--green), var(--border));
+  }
+  .tl-item { position: relative; margin-bottom: clamp(24px, 4vw, 36px); }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: clamp(-18px, -3.5vw, -28px); top: 6px;
+    width: clamp(8px, 1.5vw, 10px); height: clamp(8px, 1.5vw, 10px);
+    border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 12px var(--green);
+  }
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.8vw, 11px);
+    color: var(--green); letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .tl-title {
+    font-size: clamp(15px, 2.5vw, 18px);
+    font-weight: 600; color: var(--white); margin-bottom: 6px;
+  }
+  .tl-desc {
+    font-size: clamp(13px, 2vw, 14px);
+    color: var(--dim); line-height: 1.65;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: clamp(40px, 7vw, 60px) clamp(16px, 5vw, 48px) clamp(28px, 5vw, 40px);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    position: relative; z-index: 1;
+  }
+  .footer-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(24px, 5vw, 32px);
+    font-weight: 700; color: var(--green); margin-bottom: 8px;
+  }
+  .footer-name {
+    font-size: clamp(12px, 2vw, 14px);
+    color: var(--dim); margin-bottom: clamp(16px, 3vw, 24px);
+  }
+  .footer-bday {
+    display: inline-flex;
+    align-items: center; gap: 8px;
+    flex-wrap: wrap; justify-content: center;
+    padding: clamp(10px, 2vw, 12px) clamp(16px, 4vw, 28px);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    background: var(--card);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(11px, 2vw, 13px);
+    color: var(--text);
+    margin-bottom: clamp(20px, 4vw, 32px);
+  }
+  .footer-bday span { color: var(--green); }
+  .footer-copy {
+    font-size: clamp(10px, 1.8vw, 12px);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ── TABLET (768px) ── */
+  @media (max-width: 768px) {
+    .nav-links li:nth-child(n+4) { display: none; }
+  }
+
+  /* ── MOBILE (480px) ── */
+  @media (max-width: 480px) {
+    .hero-age { font-size: 11px; letter-spacing: 0; }
+    .badges { gap: 8px; }
+    .about-grid { grid-template-columns: 1fr 1fr; }
+    .nav-links li:nth-child(n+3) { display: none; }
+  }
+
+  /* ── TINY (360px) ── */
+  @media (max-width: 360px) {
+    .about-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 32px; }
+    .nav-links { display: none; }
+  }
+
+  /* ── Reduce motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    #bg { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<nav>
+  <div class="nav-logo">M</div>
+  <ul class="nav-links">
+    <li><a href="#about">// about</a></li>
+    <li><a href="#skills">// skills</a></li>
+    <li><a href="#exp">// опыт</a></li>
+    <li><a href="#footer">// контакт</a></li>
+  </ul>
+</nav>
+
+<header>
+  <div class="logo">M</div>
+  <p class="hero-label">// IT Developer Portfolio</p>
+  <h1>Мир<span>басит</span></h1>
+  <p class="hero-age">age_15 &nbsp;|&nbsp; born_2011.01.06</p>
+  <p class="hero-desc">Молодой IT-разработчик с страстью к коду. Специализируется на фронтенд-разработке и Python. Уже 3 года в IT.</p>
+  <div class="badges">
+    <span class="badge">Frontend Dev</span>
+    <span class="badge">Python Dev</span>
+    <span class="badge">3 года опыта</span>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section id="about">
+      <p class="section-label reveal">// about</p>
+      <h2 class="reveal">Кто я такой</h2>
+      <div class="about-grid">
+        <div class="about-card reveal">
+          <div class="icon">👤</div>
+          <h3>Имя</h3>
+          <p>Мирбасит</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">🎂</div>
+          <h3>Возраст</h3>
+          <p class="green">14 лет</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">💼</div>
+          <h3>Специальность</h3>
+          <p>IT Developer</p>
+        </div>
+        <div class="about-card reveal">
+          <div class="icon">⚡</div>
+          <h3>Опыт</h3>
+          <p class="green">3 года</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <p class="section-label reveal"> skills</p>
+      <h2 class="reveal">Мои навыки</h2>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">Frontend Development</span>
+            <span class="skill-sub">2 года</span>
+          </div>
+          <span class="skill-pct">98%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="98"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">Python</span>
+            <span class="skill-sub">1 год</span>
+          </div>
+          <span class="skill-pct">87%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="87"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">HTML &amp; CSS</span>
+            <span class="skill-sub">база фронтенда</span>
+          </div>
+          <span class="skill-pct">99%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="99"></div></div>
+      </div>
+
+      <div class="skill-item reveal">
+        <div class="skill-header">
+          <div class="skill-left">
+            <span class="skill-name">JavaScript</span>
+            <span class="skill-sub">интерактивность</span>
+          </div>
+          <span class="skill-pct">94%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="94"></div></div>
+      </div>
+    </section>
+
+    <section id="exp">
+      <p class="section-label reveal"> experience</p>
+      <h2 class="reveal">Мой путь</h2>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-year">2023 — НАЧАЛО</div>
+          <div class="tl-title">Первые шаги в IT</div>
+          <div class="tl-desc">Начал изучать основы программирования, познакомился с HTML и CSS. Создал первые веб-страницы.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year">2024 — ФРОНТЕНД</div>
+          <div class="tl-title">Frontend Development</div>
+          <div class="tl-desc">Углубился в JavaScript, научился создавать интерактивные сайты. Активно практиковался в UI-разработке.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year">2025 — PYTHON</div>
+          <div class="tl-title">Python Programming</div>
+          <div class="tl-desc">Освоил Python — скрипты, автоматизация задач и основы бэкенда. Расширил стек навыков.</div>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-year">2026 — СЕЙЧАС</div>
+          <div class="tl-title">Полноценный IT-специалист</div>
+          <div class="tl-desc">3 года практического опыта. Frontend 98%, Python 87%. Продолжает развиваться каждый день.</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer id="footer">
+  <div class="footer-logo">M</div>
+  <div class="footer-name">Мирбасит — IT Developer</div>
+  <div class="footer-bday">🎂 Дата рождения: <span>01 январь 2012 года</span></div>
+  <div class="footer-copy">Made with Мирбасит </div>
+</footer>
+
+<script>
+/* ── CANVAS BG ── */
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, cols, drops;
+const COL_W = 20;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  cols  = Math.floor(W / COL_W);
+  drops = Array.from({ length: cols }, () => Math.random() * -100);
+}
+window.addEventListener('resize', resize);
+resize();
+
+class Dot {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = Math.random() * H;
+    this.r = 1 + Math.random() * 2;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.a = 0.3 + Math.random() * 0.6;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,255,106,${this.a})`;
+    ctx.fill();
+  }
+}
+
+/* fewer nodes on mobile for perf */
+const isMobile = window.innerWidth < 600;
+const nodes = Array.from({ length: isMobile ? 30 : 60 }, () => new Dot());
+
+function drawLines() {
+  const dist = isMobile ? 100 : 140;
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i+1; j < nodes.length; j++) {
+      const dx = nodes[i].x - nodes[j].x;
+      const dy = nodes[i].y - nodes[j].y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      if (d < dist) {
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[j].x, nodes[j].y);
+        ctx.strokeStyle = `rgba(0,255,106,${0.12*(1-d/dist)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+let frame = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  ctx.clearRect(0, 0, W, H);
+
+  /* matrix rain */
+  ctx.font = `${COL_W-4}px 'JetBrains Mono', monospace`;
+  for (let i = 0; i < cols; i++) {
+    ctx.fillStyle = 'rgba(0,255,106,0.04)';
+    ctx.fillText(String.fromCharCode(0x30A0 + Math.random()*96), i*COL_W, drops[i]*COL_W);
+    if (drops[i]*COL_W > H && Math.random() > 0.975) drops[i] = 0;
+    drops[i] += 0.35;
+  }
+
+  drawLines();
+  nodes.forEach(n => { n.update(); n.draw(); });
+
+  /* scanline */
+  const sy = (frame*1.5) % (H+40) - 20;
+  const g  = ctx.createLinearGradient(0, sy, 0, sy+40);
+  g.addColorStop(0, 'rgba(0,255,106,0)');
+  g.addColorStop(0.5, 'rgba(0,255,106,0.03)');
+  g.addColorStop(1, 'rgba(0,255,106,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, sy, W, 40);
+  frame++;
+}
+animate();
+
+/* ── REVEAL ── */
+const io = new IntersectionObserver(e => {
+  e.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ── SKILL BARS ── */
+const bio = new IntersectionObserver(e => {
+  e.forEach(x => { if (x.isIntersecting) { x.target.style.width = x.target.dataset.width+'%'; bio.unobserve(x.target); } });
+}, { threshold: 0.4 });
+document.querySelectorAll('.bar-fill').forEach(b => bio.observe(b));
+
+/* ── SMOOTH SCROLL for nav ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
